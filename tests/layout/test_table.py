@@ -1945,6 +1945,32 @@ def test_table_row_height_4():
 
 
 @assert_no_logs
+def test_table_row_height_rowspan():
+    # A cell spanning previous rows only needs the remaining space in the row
+    # where it ends, even when this row has an explicit height.
+    page, = render_pages('''
+      <table style="border-spacing: 0">
+        <tr style="height: 50px">
+          <td rowspan="2" style="height: 100px; padding: 0; vertical-align: top"></td>
+          <td style="padding: 0; vertical-align: top"></td>
+        </tr>
+        <tr style="height: 50px">
+          <td style="padding: 0; vertical-align: top"></td>
+        </tr>
+      </table>
+    ''')
+    html, = page.children
+    body, = html.children
+    wrapper, = body.children
+    table, = wrapper.children
+    row_group, = table.children
+    row1, row2 = row_group.children
+    assert row1.height == 50
+    assert row2.height == 50
+    assert row_group.height == 100
+
+
+@assert_no_logs
 def test_table_vertical_align(assert_pixels):
     assert_pixels('''
         rrrrrrrrrrrrrrrrrrrrrrrrrrrr
